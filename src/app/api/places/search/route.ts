@@ -21,6 +21,21 @@ export async function GET(request: NextRequest) {
     body: JSON.stringify({
       textQuery: query,
       maxResultCount: 5,
+      ...((() => {
+        const lat = request.headers.get("x-vercel-ip-latitude");
+        const lng = request.headers.get("x-vercel-ip-longitude");
+        if (lat && lng) {
+          return {
+            locationBias: {
+              circle: {
+                center: { latitude: parseFloat(lat), longitude: parseFloat(lng) },
+                radius: 50000,
+              },
+            },
+          };
+        }
+        return {};
+      })()),
     }),
   });
 
