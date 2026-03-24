@@ -29,6 +29,7 @@ export default function ToolkitCard({
   const [currentContent, setCurrentContent] = useState(content);
   const [previousContent, setPreviousContent] = useState<string | null>(null);
   const [isRefining, setIsRefining] = useState(false);
+  const [refineError, setRefineError] = useState<string | null>(null);
   const [showRefineInput, setShowRefineInput] = useState(false);
   const [suggestion, setSuggestion] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -43,6 +44,7 @@ export default function ToolkitCard({
     if (!suggestion.trim() || isRefining) return;
 
     setIsRefining(true);
+    setRefineError(null);
     try {
       const res = await fetch("/api/refine-template", {
         method: "POST",
@@ -62,9 +64,11 @@ export default function ToolkitCard({
         onContentChange?.(data.template);
         setSuggestion("");
         setShowRefineInput(false);
+      } else {
+        setRefineError("Refinement failed. Please try again.");
       }
     } catch {
-      // Keep current content on error
+      setRefineError("Network error. Please try again.");
     } finally {
       setIsRefining(false);
     }
@@ -100,7 +104,9 @@ export default function ToolkitCard({
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
             <div
-              className={`w-9 h-9 rounded-lg bg-${accentColor}-100 flex items-center justify-center flex-shrink-0`}
+              className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                accentColor === "breezy" ? "bg-breezy-100" : "bg-indigo-100"
+              }`}
             >
               {icon}
             </div>
@@ -115,6 +121,7 @@ export default function ToolkitCard({
                 onClick={handleUndo}
                 className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium transition-all text-gray-400 hover:bg-gray-50 hover:text-gray-600"
                 title="Undo last change"
+                aria-label="Undo last change"
               >
                 <Undo2 className="w-3.5 h-3.5" />
               </button>
@@ -132,6 +139,7 @@ export default function ToolkitCard({
                   : "text-gray-400 hover:bg-purple-50 hover:text-purple-600"
               }`}
               title="Refine with AI"
+              aria-label="Refine with AI"
             >
               <Wand2 className="w-3.5 h-3.5" />
             </button>
@@ -170,13 +178,14 @@ export default function ToolkitCard({
                   value={suggestion}
                   onChange={(e) => setSuggestion(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="e.g. make it shorter, more casual, mention we have 15 cats..."
+                  placeholder="e.g. make it shorter, more casual, add a seasonal offer..."
                   disabled={isRefining}
                   className="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-purple-300 focus:ring-2 focus:ring-purple-100 outline-none transition-all placeholder:text-gray-300 disabled:opacity-50"
                 />
                 <button
                   onClick={handleRefine}
                   disabled={!suggestion.trim() || isRefining}
+                  aria-label="Send refinement suggestion"
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all bg-purple-500 text-white hover:bg-purple-600 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                 >
                   {isRefining ? (
@@ -186,6 +195,9 @@ export default function ToolkitCard({
                   )}
                 </button>
               </div>
+              {refineError && (
+                <p className="text-xs text-red-500 mt-1">{refineError}</p>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

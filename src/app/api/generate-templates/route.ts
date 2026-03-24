@@ -73,7 +73,13 @@ Return ONLY the JSON object, no other text.`,
     });
 
     const text = message.content[0].type === "text" ? message.content[0].text : "";
-    const parsed = JSON.parse(text);
+
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return NextResponse.json({ error: "Invalid response from model" }, { status: 502 });
+    }
 
     const requiredFields = [
       "voicemailScript", "afterHoursAutoReply", "onHoldMessage", "newCustomerIntake",

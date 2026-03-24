@@ -17,11 +17,23 @@ export const metadata: Metadata = {
   title: "Free Communication Toolkit | Breezy",
   description:
     "Get your personalized phone scripts, follow-up templates, and review request messages — free. Built for solo service professionals.",
+  metadataBase: new URL("https://breezy-lead-magnet.vercel.app"),
   openGraph: {
     title: "Free Communication Toolkit | Breezy",
     description:
       "Get your personalized phone scripts, follow-up templates, and review request messages — free.",
     type: "website",
+    url: "https://breezy-lead-magnet.vercel.app",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Communication Toolkit | Breezy",
+    description:
+      "Get your personalized phone scripts, follow-up templates, and review request messages — free.",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 

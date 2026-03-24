@@ -52,8 +52,6 @@ export interface BusinessInfo {
   trade: TradeValue;
   ownerName: string;
   city: string;
-  phone: string;
-  email: string;
   googleData?: GooglePlaceData;
   customTrade?: CustomTradeContext;
 }

@@ -30,9 +30,11 @@ const FEATURES = [
 export default function Home() {
   const [toolkit, setToolkit] = useState<ToolkitResult | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generateError, setGenerateError] = useState<string | null>(null);
 
   async function handleSubmit(info: BusinessInfo) {
     setIsGenerating(true);
+    setGenerateError(null);
 
     if (info.trade === "other" && info.customTrade) {
       // Use LLM to generate all templates for custom trades
@@ -64,8 +66,10 @@ export default function Home() {
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
+        // API failed — fall through to static with a note
+        setGenerateError("AI generation unavailable — using pre-built templates instead.");
       } catch {
-        // Fall through to static generation
+        setGenerateError("AI generation unavailable — using pre-built templates instead.");
       }
     }
 
@@ -163,6 +167,9 @@ export default function Home() {
                 <p className="text-gray-500 font-medium">
                   Generating your personalized toolkit...
                 </p>
+                {generateError && (
+                  <p className="text-sm text-amber-600 mt-2">{generateError}</p>
+                )}
               </motion.div>
             ) : (
               <motion.div

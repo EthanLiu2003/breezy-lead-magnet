@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, MessageSquare } from "lucide-react";
 import PhoneMockup from "./PhoneMockup";
@@ -39,14 +39,14 @@ export default function AIReceptionistPreview({ toolkit }: AIReceptionistPreview
   const firstName = businessInfo.ownerName.split(" ")[0];
   const greeting = extractGreeting(toolkit.voicemailScript);
 
-  const conversationScript: { sender: "ai" | "customer"; text: string; delay: number }[] = [
-    { sender: "ai", text: greeting, delay: 0 },
-    { sender: "customer", text: scenario.serviceRequest, delay: 2000 },
-    { sender: "ai", text: `Absolutely! We'd love to help with that. Let me check ${firstName}'s availability for you...`, delay: 2000 },
-    { sender: "ai", text: `Great news — we have an opening on ${scenario.appointmentDay} afternoon. Can I get your address to get you scheduled?`, delay: 2500 },
-    { sender: "customer", text: `That works great! I'm at ${scenario.address}.`, delay: 2000 },
-    { sender: "ai", text: `Perfect, ${scenario.customerName}! You're all set for ${scenario.appointmentDay}. I'll send you a confirmation text right now with all the details.`, delay: 2500 },
-  ];
+  const conversationScript = useMemo(() => [
+    { sender: "ai" as const, text: greeting, delay: 0 },
+    { sender: "customer" as const, text: scenario.serviceRequest, delay: 2000 },
+    { sender: "ai" as const, text: `Absolutely! We'd love to help with that. Let me check ${firstName}'s availability for you...`, delay: 2000 },
+    { sender: "ai" as const, text: `Great news — we have an opening on ${scenario.appointmentDay} afternoon. Can I get your address to get you scheduled?`, delay: 2500 },
+    { sender: "customer" as const, text: `That works great! I'm at ${scenario.address}.`, delay: 2000 },
+    { sender: "ai" as const, text: `Perfect, ${scenario.customerName}! You're all set for ${scenario.appointmentDay}. I'll send you a confirmation text right now with all the details.`, delay: 2500 },
+  ], [greeting, scenario, firstName]);
 
   useEffect(() => {
     // Ring for 2 seconds, then start conversation
@@ -76,8 +76,7 @@ export default function AIReceptionistPreview({ toolkit }: AIReceptionistPreview
     timers.push(textTimer);
 
     return () => timers.forEach(clearTimeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
+  }, [phase, conversationScript]);
 
   // Auto-scroll chat
   useEffect(() => {

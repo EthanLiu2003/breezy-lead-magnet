@@ -34,8 +34,6 @@ export default function BusinessForm({ onSubmit }: BusinessFormProps) {
     trade: "plumber",
     ownerName: "",
     city: "",
-    phone: "",
-    email: "",
   });
 
   // Dynamic steps based on mode

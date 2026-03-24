@@ -80,7 +80,7 @@ export default function WorkflowPreviewSection({ toolkit }: WorkflowPreviewSecti
                   <p className="text-sm text-gray-500 mt-0.5">{preview.description}</p>
                 </div>
               </div>
-              <div className="absolute top-4 right-4 w-8 h-8 rounded-full bg-breezy-500 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute top-4 right-4 w-8 h-8 rounded-full bg-breezy-500 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true">
                 <Play className="w-4 h-4 text-white ml-0.5" />
               </div>
             </motion.button>
@@ -106,6 +106,7 @@ export default function WorkflowPreviewSection({ toolkit }: WorkflowPreviewSecti
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleReplay}
+                  aria-label="Replay demo"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-gray-500 hover:text-breezy-600 hover:bg-breezy-50 transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -113,6 +114,7 @@ export default function WorkflowPreviewSection({ toolkit }: WorkflowPreviewSecti
                 </button>
                 <button
                   onClick={() => setActivePreview(null)}
+                  aria-label="Close demo"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />

@@ -34,6 +34,9 @@ Return ONLY the rewritten template text, no quotes, no explanation, no prefix.`,
     });
 
     const text = message.content[0].type === "text" ? message.content[0].text : "";
+    if (!text.trim()) {
+      return NextResponse.json({ error: "Empty response from model" }, { status: 502 });
+    }
     return NextResponse.json({ template: text.trim() });
   } catch (err) {
     console.error("Template refinement error:", err);

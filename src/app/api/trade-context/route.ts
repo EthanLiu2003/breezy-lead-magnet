@@ -35,7 +35,13 @@ Return ONLY the JSON object, no other text.`,
     });
 
     const text = message.content[0].type === "text" ? message.content[0].text : "";
-    const parsed = JSON.parse(text);
+
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error("Invalid JSON response from model");
+    }
 
     if (!parsed.label || !parsed.services || !parsed.emergency || !parsed.seasonal) {
       throw new Error("Missing fields in response");

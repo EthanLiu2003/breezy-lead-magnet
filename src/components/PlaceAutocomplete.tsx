@@ -24,9 +24,17 @@ export default function PlaceAutocomplete({
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PlaceResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Clean up debounce timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
 
   const search = useCallback(async (q: string) => {
     if (q.trim().length < 2) {
@@ -35,14 +43,22 @@ export default function PlaceAutocomplete({
       return;
     }
     setIsSearching(true);
+    setSearchError(false);
     try {
       const res = await fetch(
         `/api/places/search?query=${encodeURIComponent(q)}`
       );
+      if (!res.ok) {
+        setSearchError(true);
+        setResults([]);
+        setShowDropdown(false);
+        return;
+      }
       const data = await res.json();
       setResults(data.results || []);
       setShowDropdown((data.results || []).length > 0);
     } catch {
+      setSearchError(true);
       setResults([]);
     } finally {
       setIsSearching(false);
@@ -125,6 +141,13 @@ export default function PlaceAutocomplete({
             </button>
           ))}
         </div>
+      )}
+
+      {/* Search error */}
+      {searchError && (
+        <p className="mt-2 text-sm text-red-500">
+          Search failed. Please try again or enter details manually.
+        </p>
       )}
 
       {/* Manual entry link */}
